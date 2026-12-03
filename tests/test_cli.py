@@ -1,3 +1,5 @@
+import getpass
+
 import httpx
 import pytest
 
@@ -81,7 +83,7 @@ def test_login_discovers_totp_and_completes_flow(monkeypatch, capsys):
     client.two_factor_state = {"state": "ACTIVATED"}
     monkeypatch.setattr(cli, "BourseDirectClient", lambda **kwargs: client)
     prompts = iter(("password", "123456"))
-    monkeypatch.setattr(cli.getpass, "getpass", lambda _prompt: next(prompts))
+    monkeypatch.setattr(getpass, "getpass", lambda _prompt: next(prompts))
 
     result = cli.main(["login", "user@example.com"])
 
@@ -109,7 +111,7 @@ def test_login_with_otp_generates_code_before_validation(monkeypatch, capsys):
     client.two_factor_state = {"state": "ACTIVATED"}
     monkeypatch.setattr(cli, "BourseDirectClient", lambda **kwargs: client)
     prompts = iter(("password", "654321"))
-    monkeypatch.setattr(cli.getpass, "getpass", lambda _prompt: next(prompts))
+    monkeypatch.setattr(getpass, "getpass", lambda _prompt: next(prompts))
 
     assert cli.main(["login", "user@example.com", "--two-factor", "otp"]) == 0
 
@@ -235,7 +237,7 @@ def test_login_does_not_claim_success_when_keyring_save_fails(monkeypatch, capsy
 
     client = FailingClient(branding="boursedirect")
     monkeypatch.setattr(cli, "BourseDirectClient", lambda **kwargs: client)
-    monkeypatch.setattr(cli.getpass, "getpass", lambda _prompt: "private-password")
+    monkeypatch.setattr(getpass, "getpass", lambda _prompt: "private-password")
 
     assert cli.main(["login", "user@example.com"]) == 1
 
@@ -254,7 +256,7 @@ def test_basic_login_reports_success_without_printing_response_or_secrets(
 
     client = LoginClient(branding="boursedirect")
     monkeypatch.setattr(cli, "BourseDirectClient", lambda **kwargs: client)
-    monkeypatch.setattr(cli.getpass, "getpass", lambda _prompt: "private-password")
+    monkeypatch.setattr(getpass, "getpass", lambda _prompt: "private-password")
 
     assert cli.main(["login", "user@example.com"]) == 0
 
@@ -277,7 +279,7 @@ def test_login_without_username_prompts_in_terminal(monkeypatch, capsys):
         lambda prompt: prompts.append(prompt) or "user@example.com",
     )
     monkeypatch.setattr(
-        cli.getpass,
+        getpass,
         "getpass",
         lambda prompt: prompts.append(prompt) or "private-password",
     )
@@ -394,7 +396,7 @@ def test_http_errors_are_reported_without_traceback(monkeypatch, capsys):
 
     client = FailingClient(branding="boursedirect")
     monkeypatch.setattr(cli, "BourseDirectClient", lambda **kwargs: client)
-    monkeypatch.setattr(cli.getpass, "getpass", lambda _prompt: "private-password")
+    monkeypatch.setattr(getpass, "getpass", lambda _prompt: "private-password")
 
     assert cli.main(["login", "user@example.com"]) == 1
 
