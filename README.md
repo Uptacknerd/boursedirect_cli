@@ -75,4 +75,6 @@ keyring by username.
 python -m pip install -e "../boursedirect_api[test]"
 python -m pip install -e ".[test]" --no-deps
 pytest
+python -m pip install ruff
+ruff check src tests
 ```
