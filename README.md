@@ -7,8 +7,8 @@ available because those API features are not implemented yet.
 
 ## Installation
 
-Install the CLI in your virtual environment. Its API dependency is installed
-from the project GitHub repository automatically:
+Run these commands from the `boursedirect_cli` directory. The CLI's API
+dependency resolves to the sibling `../boursedirect_api` directory:
 
 ```bash
 python -m pip install -e .
@@ -20,20 +20,24 @@ commands. Use `--branding` before the command to select a supported brand, and
 
 ## Login
 
-The password is requested through a hidden terminal prompt; it is never
-accepted as a command-line argument.
+If `USERNAME` is omitted, the CLI asks for it in the terminal. The password is
+always requested through a hidden terminal prompt; it is never accepted as a
+command-line argument.
 
 ```bash
+boursedirect login
 boursedirect login USERNAME
 boursedirect login USERNAME --two-factor totp
 boursedirect login USERNAME --two-factor otp
 ```
 
-Two-factor login completes in one process: TOTP asks for the authenticator
-code, while OTP first sends an email/SMS code and then asks for it. Add
-`--trusted-device` to the two-factor command to request a remembered device.
+Two-factor login completes in one process: the CLI checks the account's
+enabled methods and 2FA state, then prompts for the appropriate code. SMS
+triggers an OTP send first. If multiple methods are enabled, use
+`--two-factor` to select one; `--trusted-device` requests a remembered device.
 Successful login sessions are saved through the operating-system keyring by
-the API library.
+the API library. The login command prints a short authentication confirmation,
+not the server's response body.
 
 ## Session commands
 
@@ -50,12 +54,25 @@ boursedirect logout USERNAME
 boursedirect get-2fa-state
 ```
 
-Command results are printed as JSON. Passwords, cookies, tokens, session
-identifiers, and trusted-device values are redacted from result fields.
+Commands print concise human-readable confirmations or summaries, never raw
+JSON or endpoint response bodies. For example, `get-sessions` prints the
+number of active sessions and safe session details; it omits session IDs.
+Commands that use an authenticated session restore saved cookies from the
+keyring by username.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | The command completed successfully. |
+| `1` | The operation failed, such as a network/API error, a missing saved session, an invalid session, or a keyring error. |
+| `2` | Invalid command-line usage or arguments (reported by `argparse`). |
 
 ## Development
 
 ```bash
-python -m pip install -e ".[test]"
+# Run from boursedirect_cli/
+python -m pip install -e "../boursedirect_api[test]"
+python -m pip install -e ".[test]" --no-deps
 pytest
 ```

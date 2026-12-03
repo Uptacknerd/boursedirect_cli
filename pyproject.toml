@@ -10,7 +10,7 @@ readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"
 dependencies = [
-    "boursedirect-api @ git+https://github.com/Uptacknerd/boursedirect_api.git",
+    "boursedirect-api @ file:../boursedirect_api",
 ]
 
 [project.optional-dependencies]
